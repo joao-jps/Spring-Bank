@@ -5,6 +5,8 @@ import io.github.joaojps.springbank.dto.TransferenciaResponseDTO;
 import io.github.joaojps.springbank.service.TransferenciaService;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/v1/transferencias")
 public class TransferenciaController {
@@ -17,11 +19,12 @@ public class TransferenciaController {
 
     //Endpoint de Transferência
     @PostMapping
-    public TransferenciaResponseDTO transferir(@RequestBody TransferenciaRequestDTO dto) { // TransferenciaRespondeDTO para n expor dados sensiveis da conta destino
+    public TransferenciaResponseDTO transferir(@RequestBody TransferenciaRequestDTO dto, @RequestHeader("Idempotency-Key")UUID chave) { // TransferenciaRespondeDTO para n expor dados sensiveis da conta destino
         return transferenciaService.transferir(
                 dto.getNumeroContaOrigem(),
                 dto.getValor(),
-                dto.getNumeroContaDestino()
+                dto.getNumeroContaDestino(),
+                chave
         );
     }
 
