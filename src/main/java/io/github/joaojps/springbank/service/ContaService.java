@@ -1,7 +1,10 @@
 package io.github.joaojps.springbank.service;
 
 import io.github.joaojps.springbank.model.Conta;
+import io.github.joaojps.springbank.model.TipoTransacao;
+import io.github.joaojps.springbank.model.Transacao;
 import io.github.joaojps.springbank.repository.ContaRepository;
+import io.github.joaojps.springbank.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +18,11 @@ public class ContaService {
 
     // Conecta a depêndencia ContaRepository para poder conversar com banco de dados
     private final ContaRepository contaRepository;
+    private final TransacaoRepository transacaoRepository;
 
-    public ContaService(ContaRepository contaRepository) {
+    public ContaService(ContaRepository contaRepository, TransacaoRepository transacaoRepository) {
         this.contaRepository = contaRepository;
+        this.transacaoRepository = transacaoRepository;
     }
 
     public Conta criarConta(String nomeTitular, BigDecimal saldo) {
@@ -55,6 +60,10 @@ public class ContaService {
         Conta conta = buscarPorNumeroConta(numeroConta); // procura pelo numero da conta específica
         conta.creditar(valor); // credita o valor a essa conta
         contaRepository.save(conta);   // Salva a conta após os depósitos no banco de dados
+
+        Transacao transacao = new Transacao(TipoTransacao.DEPOSITO, null, conta, valor);
+        transacaoRepository.save(transacao);
+
         return conta;
     }
 
@@ -63,6 +72,10 @@ public class ContaService {
         Conta conta = buscarPorNumeroConta(numeroConta);
         conta.debitar(valor);
         contaRepository.save(conta);
+
+        Transacao transacao = new Transacao(TipoTransacao.SAQUE, conta, null, valor);
+        transacaoRepository.save(transacao);
+
         return conta;
     }
 

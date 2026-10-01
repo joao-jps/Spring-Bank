@@ -4,6 +4,7 @@ import io.github.joaojps.springbank.dto.TransferenciaResponseDTO;
 import io.github.joaojps.springbank.model.Conta;
 import io.github.joaojps.springbank.model.IdempotencyKey;
 import io.github.joaojps.springbank.repository.IdempotencyKeyRepository;
+import io.github.joaojps.springbank.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -17,11 +18,13 @@ public class TransferenciaService {
 
     private final ContaService contaService;
     private final IdempotencyKeyRepository idempotencyKeyRepository;
+    private final TransacaoRepository transacaoRepository;
     private final ObjectMapper objectMapper;
 
-    public TransferenciaService(ContaService contaService, IdempotencyKeyRepository idempotencyKeyRepository, ObjectMapper objectMapper) {
+    public TransferenciaService(ContaService contaService, IdempotencyKeyRepository idempotencyKeyRepository, TransacaoRepository transacaoRepository, ObjectMapper objectMapper) {
         this.contaService = contaService;
         this.idempotencyKeyRepository = idempotencyKeyRepository;
+        this.transacaoRepository = transacaoRepository;
         this.objectMapper = objectMapper;
     }
 
