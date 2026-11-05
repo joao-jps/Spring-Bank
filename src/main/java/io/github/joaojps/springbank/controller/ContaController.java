@@ -3,8 +3,10 @@ package io.github.joaojps.springbank.controller;
 import io.github.joaojps.springbank.dto.ContaRequestDTO;
 import io.github.joaojps.springbank.dto.DepositoRequestDTO;
 import io.github.joaojps.springbank.dto.SaqueRequestDTO;
+import io.github.joaojps.springbank.dto.TransacaoResponseDTO;
 import io.github.joaojps.springbank.model.Conta;
 import io.github.joaojps.springbank.service.ContaService;
+import io.github.joaojps.springbank.service.TransacaoService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,9 +17,11 @@ public class ContaController {
 
     // Injetando Dependência para poder conversar com Conta Service e usar seus métodos
     private final ContaService contaService;
+    private final TransacaoService transacaoService;
 
-    public ContaController(ContaService contaService){
+    public ContaController(ContaService contaService, TransacaoService transacaoService){
         this.contaService = contaService;
+        this.transacaoService = transacaoService;
     }
 
     // Endpoint para criar uma conta nova
@@ -41,6 +45,12 @@ public class ContaController {
     @PostMapping("/{numeroConta}/depositar")
     public Conta depositar(@PathVariable String numeroConta, @RequestBody DepositoRequestDTO dto) {
         return contaService.depositar(numeroConta, dto.getValor());
+    }
+
+    // Lista o histórico de transferências enviadas e recebidas pela conta.
+    @GetMapping("/{numeroConta}/transferencias")
+    public List<TransacaoResponseDTO> listarTransferencias(@PathVariable String numeroConta) {
+        return transacaoService.listarTransferenciasDaConta(numeroConta);
     }
 
     //Endpoint para o saque bancário
