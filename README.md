@@ -37,8 +37,8 @@ Uma requisição percorre sempre o mesmo caminho: `Controller → Service → Re
 
 - **Infraestrutura**
   - MySQL 8.0 rodando via Docker (porta local `3307`)
-  - Configuração via `application.yml`, com perfis Spring separando configuração base (versionada) de credenciais reais (`application-local.yml`, fora do Git)
-  - Credenciais referenciadas via variáveis de ambiente (`${DB_USERNAME}`, `${DB_PASSWORD}`), nunca em texto puro no repositório
+  - `application.yaml` importa as variáveis locais de `.env` (`DB_USERNAME` e `DB_PASSWORD`)
+  - `.env` contém credenciais locais e é ignorado pelo Git; `.env.example` documenta os nomes das variáveis sem expor segredos
   - `.gitignore` configurado para proteger arquivos sensíveis
 
 - **Domínio (`model`)**
@@ -50,17 +50,21 @@ Uma requisição percorre sempre o mesmo caminho: `Controller → Service → Re
   - `ContaRepository`, estendendo `JpaRepository<Conta, Long>`
 
 - **Regras de negócio (`service`)**
-  - `ContaService.criarConta(nomeTitular, saldo)`: cria uma conta nova, gera um número de conta aleatório de 6 dígitos e persiste no banco
+  - Criação e consulta de contas, depósitos, saques e transferências
+  - Registro de depósitos, saques e transferências na entidade `Transacao`
+  - Consulta do histórico de transferências enviadas e recebidas por conta
+  - Transferências atômicas com `@Transactional` e proteção contra repetição com `Idempotency-Key`
 
 - **API REST (`controller` + `dto`)**
-  - `ContaRequestDTO`: objeto de entrada para criação de conta, desacoplado da entidade
-  - `POST /contas`: cria uma nova conta a partir de `nomeTitular` e `saldo`, retornando a conta criada (com `id`, `numeroConta`, `dataCriacao` e `status` preenchidos automaticamente)
-  - Endpoint testado manualmente via Postman, com persistência confirmada no MySQL via PopSQL
+  - Endpoints versionados sob `/api/v1`
+  - `GET /api/v1/contas/{numeroConta}/transferencias`: lista transferências da conta, da mais recente para a mais antiga
+  - A resposta do histórico usa `TransacaoResponseDTO`, sem expor diretamente a entidade JPA
 
-### Em andamento / próximos passos imediatos
+### Próximos passos
 
-- Aprofundamento das operaçõs bancárias e maio robustez de dados
-- Aumento de qualidade e robustez da aplicação
+- Tratamento global e específico de exceções
+- Bean Validation nos DTOs de entrada
+- Testes automatizados e verificação manual dos fluxos no Postman e no banco
 
 ## Intenções futuras
 
@@ -81,6 +85,21 @@ Uma requisição percorre sempre o mesmo caminho: `Controller → Service → Re
 
 - **Possível expansão**
   - Front-end simples consumindo a API (se houver tempo/interesse após o core estar sólido)
+
+
+## Como configurar e iniciar localmente
+
+1. Inicie um MySQL 8.0 local ou container Docker, acessível em `localhost:3307`, com o banco `banco_db` disponível.
+2. Na raiz do projeto, copie `.env.example` para `.env` e preencha `DB_USERNAME` e `DB_PASSWORD` com as credenciais locais do MySQL. O arquivo `.env` é ignorado pelo Git e não deve ser commitado.
+3. Inicie a aplicação pelo terminal:
+
+   ```bash
+   bash ./mvnw spring-boot:run
+   ```
+
+   No IntelliJ IDEA, também é possível iniciar a classe `SpringbankApplication`. Mantenha o diretório de trabalho da configuração de execução na raiz do projeto para que o Spring encontre o `.env`.
+
+A aplicação inicia na porta `8080`. O Spring importa `.env` como configuração externa por meio de `spring.config.import` em `application.yaml`.
 
 ## Convenções do projeto
 

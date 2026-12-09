@@ -1,6 +1,7 @@
 package io.github.joaojps.springbank.model;
 
 
+import io.github.joaojps.springbank.exceptions.SaldoInsuficienteException;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -58,8 +59,8 @@ public class Conta {
     }
 
     public void debitar(BigDecimal valor) {
-        if (this.saldo.compareTo(valor) <= 0) {
-            throw new RuntimeException("Saldo insuficiente");
+        if (this.saldo.compareTo(valor) < 0) {
+            throw new SaldoInsuficienteException("Saldo insuficiente.");
         }
         this.saldo = this.saldo.subtract(valor);
     }

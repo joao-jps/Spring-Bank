@@ -7,6 +7,7 @@ import io.github.joaojps.springbank.dto.TransacaoResponseDTO;
 import io.github.joaojps.springbank.model.Conta;
 import io.github.joaojps.springbank.service.ContaService;
 import io.github.joaojps.springbank.service.TransacaoService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,7 +27,7 @@ public class ContaController {
 
     // Endpoint para criar uma conta nova
     @PostMapping
-    public Conta criarConta(@RequestBody ContaRequestDTO dto) {
+    public Conta criarConta(@RequestBody @Valid ContaRequestDTO dto) {
         return contaService.criarConta(dto.getNomeTitular(), dto.getSaldo());
     }
 
@@ -43,7 +44,7 @@ public class ContaController {
 
     // Endpoint para o depósito entre contas
     @PostMapping("/{numeroConta}/depositar")
-    public Conta depositar(@PathVariable String numeroConta, @RequestBody DepositoRequestDTO dto) {
+    public Conta depositar(@PathVariable String numeroConta, @RequestBody @Valid DepositoRequestDTO dto) {
         return contaService.depositar(numeroConta, dto.getValor());
     }
 
@@ -55,7 +56,7 @@ public class ContaController {
 
     //Endpoint para o saque bancário
     @PostMapping("/{numeroConta}/sacar")
-    public Conta saque(@PathVariable String numeroConta, @RequestBody SaqueRequestDTO dto) {
+    public Conta saque(@PathVariable String numeroConta, @RequestBody @Valid SaqueRequestDTO dto) {
         return contaService.saque(numeroConta, dto.getValor());
     }
 

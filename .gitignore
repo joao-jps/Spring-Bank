@@ -33,9 +33,6 @@ build/
 .vscode/
 
 ### Configurações sensíveis (nunca versionar) ###
-application-local.yml
-application-local.yaml
-application-local.properties
 .env
 
 ### Sistema operacional ###

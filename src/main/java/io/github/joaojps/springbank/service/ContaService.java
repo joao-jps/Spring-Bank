@@ -1,5 +1,6 @@
 package io.github.joaojps.springbank.service;
 
+import io.github.joaojps.springbank.exceptions.ContaNaoEncontradaException;
 import io.github.joaojps.springbank.model.Conta;
 import io.github.joaojps.springbank.model.TipoTransacao;
 import io.github.joaojps.springbank.model.Transacao;
@@ -42,13 +43,12 @@ public class ContaService {
 
     public Conta buscarPorId(Long id) {
         Optional<Conta> conta = contaRepository.findById(id);
-        return conta.orElseThrow( () -> new RuntimeException("Conta não encontrada") );
-        // () -> expressão lambada para criar uma função simples sem nota q cria uma RuntimeException
+        return conta.orElseThrow( () -> new ContaNaoEncontradaException("Conta não existente ou não encontrada." ));
     }
 
     public Conta buscarPorNumeroConta(String numeroConta) {
         Optional<Conta> conta = contaRepository.findByNumeroConta(numeroConta);
-        return conta.orElseThrow( () -> new RuntimeException("Conta não encontrada"));
+        return conta.orElseThrow( () -> new ContaNaoEncontradaException("Conta não existente ou não encontrada." ));
     }
 
     public List<Conta> listarContas() {

@@ -1,4 +1,7 @@
 spring:
+  config:
+    # Importa as variáveis locais do arquivo .env, sem versionar credenciais.
+    import: optional:file:.env[.properties]
   application:
     name: springbank
   datasource:
